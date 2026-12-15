@@ -35,8 +35,8 @@
         <p id="status" role="status" aria-live="polite">照片在浏览器内处理。</p>
         <div class="view-actions" role="group" aria-label="切换预览">
           <button id="compare" class="text-button" type="button" aria-pressed="false" disabled>看原图</button>
-          <button id="sclera" class="text-button" type="button" aria-pressed="false" disabled>放大底图</button>
-          <button id="zoom" class="text-button" type="button" aria-pressed="false" hidden disabled>看眼区</button>
+          <button id="sclera" class="text-button" type="button" aria-pressed="false" hidden disabled>放大底图</button>
+          <button id="zoom" class="text-button" type="button" aria-pressed="false" disabled>放大眼区</button>
         </div>
       </div>
       <section class="examples" aria-labelledby="examples-heading">
@@ -47,6 +47,10 @@
           <button class="example-photo" type="button" aria-label="示例照片 3" aria-pressed="false"><img src="./3.jpg" alt="" decoding="async"></button>
           <button class="example-photo" type="button" aria-label="示例照片 4" aria-pressed="false"><img src="./4.jpg" alt="" decoding="async"></button>
         </fieldset>
+        <div class="camera-entry">
+          <button id="camera-open" class="secondary" type="button" aria-haspopup="dialog" aria-describedby="camera-note">摄像头拍照</button>
+          <p id="camera-note">拍照数据仅在本机浏览器内处理，不会上传。</p>
+        </div>
       </section>
     </section>
     <aside class="controls" aria-labelledby="direction-heading">
@@ -73,5 +77,14 @@
       <button id="download" class="primary download" type="button" disabled>下载 PNG <span aria-hidden="true">↓</span></button>
     </aside>
   </main>
+  <dialog id="camera-dialog" class="camera-dialog" aria-labelledby="camera-heading">
+    <h2 id="camera-heading">摄像头拍照</h2>
+    <video id="camera-preview" autoplay muted playsinline aria-label="摄像头预览"></video>
+    <p id="camera-status" role="status"></p>
+    <div class="camera-actions">
+      <button id="camera-close" class="secondary" type="button" autofocus>取消</button>
+      <button id="camera-capture" class="primary" type="button" disabled>拍照</button>
+    </div>
+  </dialog>
 </body>
 </html>

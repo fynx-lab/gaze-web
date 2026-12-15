@@ -1,6 +1,6 @@
 const get = (id) => document.getElementById(id);
 const request = window.gazeRequest;
-get('zoom').hidden = !new URLSearchParams(window.location.search).has('debug');
+get('sclera').hidden = !new URLSearchParams(window.location.search).has('debug');
 const canvas = get('preview');
 const ctx = canvas.getContext('2d');
 const stage = get('stage');
@@ -51,7 +51,7 @@ function paint() {
   stage.classList.toggle('is-zoomed', showEyes);
   get('zoom').disabled = uploading || sclera;
   get('zoom').setAttribute('aria-pressed', String(zoomed));
-  get('zoom').textContent = zoomed ? '查看整图' : '看眼区';
+  get('zoom').textContent = zoomed ? '查看整图' : '放大眼区';
   get('compare').setAttribute('aria-pressed', String(original));
   get('compare').textContent = original ? '返回预览' : '看原图';
   get('sclera').setAttribute('aria-pressed', String(sclera));
@@ -107,6 +107,7 @@ async function upload(source) {
   get('choose').disabled = true;
   get('replace').disabled = true;
   get('example-list').disabled = true;
+  get('camera-open').disabled = true;
   get('status').classList.add('is-loading');
   const sample = typeof source === 'string';
   status(sample ? '正在读取示例照片…' : photoProgress.photo);
@@ -171,6 +172,7 @@ async function upload(source) {
       get('choose').disabled = false;
       get('replace').disabled = false;
       get('example-list').disabled = false;
+      get('camera-open').disabled = false;
       get('status').classList.remove('is-loading');
     }
   }
@@ -303,6 +305,96 @@ get('zoom').addEventListener('click', () => {
   zoomed = !zoomed;
   paint();
 });
+const cameraDialog = get('camera-dialog');
+const cameraPreview = get('camera-preview');
+const cameraCapture = get('camera-capture');
+let cameraAttempt = 0;
+
+function cameraMessage(text, error = false) {
+  const message = get('camera-status');
+  message.textContent = text;
+  message.classList.toggle('error', error);
+}
+
+function stopCamera() {
+  cameraAttempt++;
+  cameraPreview.srcObject?.getTracks().forEach((track) => track.stop());
+  cameraPreview.srcObject = null;
+  cameraCapture.disabled = true;
+}
+
+function closeCamera() {
+  stopCamera();
+  cameraDialog.close();
+}
+
+get('camera-open').addEventListener('click', async () => {
+  const attempt = ++cameraAttempt;
+  cameraDialog.showModal();
+  cameraMessage('正在启动摄像头…');
+  if (!navigator.mediaDevices?.getUserMedia) {
+    cameraMessage('此页面无法访问摄像头。请使用支持摄像头的浏览器通过 HTTPS 打开。', true);
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: 'user' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+    });
+    if (attempt !== cameraAttempt) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    cameraPreview.srcObject = stream;
+    stream.getVideoTracks()[0].addEventListener('ended', () => {
+      if (attempt !== cameraAttempt) return;
+      stopCamera();
+      cameraMessage('摄像头已断开。请关闭弹窗后重试。', true);
+    });
+    await cameraPreview.play();
+    if (attempt !== cameraAttempt) return;
+    cameraCapture.disabled = false;
+    cameraMessage('请让脸正对摄像头。');
+  } catch (error) {
+    if (attempt !== cameraAttempt) return;
+    stopCamera();
+    const messages = {
+      NotAllowedError: '摄像头权限未开启。请在浏览器的站点设置中允许使用摄像头。',
+      NotFoundError: '未找到可用的摄像头。',
+      NotReadableError: '无法读取摄像头。请检查摄像头是否被其他应用占用。',
+    };
+    cameraMessage(messages[error.name] ?? '无法启动摄像头。请关闭弹窗后重试。', true);
+  }
+});
+
+get('camera-close').addEventListener('click', closeCamera);
+cameraDialog.addEventListener('cancel', stopCamera);
+window.addEventListener('pagehide', () => {
+  if (cameraDialog.open) closeCamera();
+});
+
+cameraCapture.addEventListener('click', () => {
+  if (cameraPreview.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+  const frame = document.createElement('canvas');
+  const { videoWidth, videoHeight } = cameraPreview;
+  const scale = Math.min(1, 1280 / Math.max(videoWidth, videoHeight));
+  frame.width = Math.round(videoWidth * scale);
+  frame.height = Math.round(videoHeight * scale);
+  frame.getContext('2d').drawImage(cameraPreview, 0, 0, frame.width, frame.height);
+  cameraCapture.disabled = true;
+  const attempt = cameraAttempt;
+  frame.toBlob((blob) => {
+    if (attempt !== cameraAttempt) return;
+    if (!blob) {
+      cameraCapture.disabled = false;
+      cameraMessage('拍照失败，请再试一次。', true);
+      return;
+    }
+    closeCamera();
+    void upload(blob);
+  }, 'image/png');
+});
+
 get('download').addEventListener('click', () => {
   const exported = document.createElement('canvas');
   exported.width = photo.image.width;
