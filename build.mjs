@@ -22,21 +22,14 @@ const runtimes = [
 
 await rm(staging, { recursive: true, force: true });
 await cp(join(root, 'src'), staging, { recursive: true });
-const models = ['gaze-estimation.onnx', 'README.md', 'LICENSE-Apache-2.0.txt'];
-if (localModels) models.push('face_landmarker.task', 'warp-grid.onnx');
+const models = ['face_landmarker.task', 'gaze-estimation.onnx', 'README.md', 'LICENSE-Apache-2.0.txt'];
+if (localModels) models.push('warp-grid.onnx');
 await mkdir(join(staging, 'models'));
 for (const model of models) {
   await cp(join(root, 'models', model), join(staging, 'models', model));
 }
-const faceModel = localModels
-  ? './models/face_landmarker.task'
-  : 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 const warpModel = localModels ? './models/warp-grid.onnx' : null;
-await writeFile(join(staging, 'model-assets.mjs'), [
-  `export const faceModel = ${JSON.stringify(faceModel)};`,
-  `export const warpModel = ${JSON.stringify(warpModel)};`,
-  '',
-].join('\n'));
+await writeFile(join(staging, 'model-assets.mjs'), `export const warpModel = ${JSON.stringify(warpModel)};\n`);
 
 for (const [name, folder, files] of runtimes) {
   const source = join(root, 'node_modules', name);
@@ -52,6 +45,7 @@ for (const [name, folder, files] of runtimes) {
   }
 }
 
+await cp(join(root, 'notices'), join(staging, 'vendor'), { recursive: true });
 await rm(output, { recursive: true, force: true });
 await rename(staging, output);
 console.log(`Built ${output}`);

@@ -10,7 +10,7 @@ function initializeStudio() {
 }
 
 async function loadStudio() {
-  const [{ FaceLandmarker, FilesetResolver }, ort, { useOpenCV }, { BrowserPhotoStudio }, { faceModel, warpModel }] =
+  const [{ FaceLandmarker, FilesetResolver }, ort, { useOpenCV }, { BrowserPhotoStudio }, { warpModel }] =
     await Promise.all([
       import('./vendor/mediapipe/vision_bundle.mjs'),
       import('./vendor/ort/ort.wasm.min.mjs'),
@@ -29,7 +29,7 @@ async function loadStudio() {
   ort.env.wasm.wasmPaths = new URL('./vendor/ort/', self.location.href).href;
   const detectorReady = FilesetResolver.forVisionTasks('./vendor/mediapipe/wasm').then((vision) =>
     FaceLandmarker.createFromOptions(vision, {
-      baseOptions: { modelAssetPath: faceModel, delegate: 'CPU' },
+      baseOptions: { modelAssetPath: './models/face_landmarker.task', delegate: 'CPU' },
       runningMode: 'IMAGE',
       numFaces: 2,
       outputFaceBlendshapes: true,
