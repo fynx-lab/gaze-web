@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +22,12 @@ const runtimes = [
 
 await rm(staging, { recursive: true, force: true });
 await cp(join(root, 'src'), staging, { recursive: true });
+const publicBuild = process.env.GITHUB_SHA;
+if (publicBuild) {
+  const index = join(staging, 'index.html');
+  const html = await readFile(index, 'utf8');
+  await writeFile(index, html.replace('./browser-api.js"', `./browser-api.js?v=${encodeURIComponent(publicBuild.slice(0, 12))}"`));
+}
 const models = ['face_landmarker.task', 'gaze-estimation.onnx', 'README.md', 'LICENSE-Apache-2.0.txt'];
 if (localModels) models.push('warp-grid.onnx');
 await mkdir(join(staging, 'models'));
@@ -29,7 +35,11 @@ for (const model of models) {
   await cp(join(root, 'models', model), join(staging, 'models', model));
 }
 const warpModel = localModels ? './models/warp-grid.onnx' : null;
-await writeFile(join(staging, 'model-assets.mjs'), `export const warpModel = ${JSON.stringify(warpModel)};\n`);
+await writeFile(join(staging, 'model-assets.mjs'), [
+  'export const faceModel = "./models/face_landmarker.task";',
+  `export const warpModel = ${JSON.stringify(warpModel)};`,
+  '',
+].join('\n'));
 
 for (const [name, folder, files] of runtimes) {
   const source = join(root, 'node_modules', name);

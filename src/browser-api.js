@@ -1,5 +1,8 @@
 (() => {
-  const worker = new Worker(new URL('./worker.js', document.currentScript.src));
+  const entry = new URL(document.currentScript.src);
+  const workerUrl = new URL('./worker.js', entry);
+  workerUrl.search = entry.search;
+  const worker = new Worker(workerUrl);
   const requests = new Map();
   let sequence = 0;
   let workerError;

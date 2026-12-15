@@ -16,7 +16,7 @@ async function loadStudio() {
       import('./vendor/ort/ort.wasm.min.mjs'),
       import('./raster.mjs'),
       import('./studio.mjs'),
-      import('./model-assets.mjs'),
+      import('./model-assets.mjs' + self.location.search),
     ]);
   importScripts('./vendor/opencv/opencv.js');
   const cvReady = new Promise((resolve) =>
