@@ -131,7 +131,13 @@ input[type="range"] { width: 100%; margin: 7px 0 5px; accent-color: var(--accent
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 680px) {
   .topbar { min-height: 64px; }
-  .workspace { grid-template-columns: 1fr; }
+  .workspace { display: block; }
+  .viewer { display: contents; }
+  .preview-panel { border: 1px solid var(--line); background: #151713; }
+  .preview-panel:has(#preview:not([hidden])) { position: sticky; top: 0; z-index: 1; }
   .stage { height: clamp(260px, 43svh, 375px); min-height: 0; padding: 10px; }
+  .preview-panel:has(#preview:not([hidden])) .stage { height: clamp(112px, 35svh, 300px); }
+  .examples { border: 1px solid var(--line); border-top: 0; }
+  .controls { margin-top: clamp(18px, 3vw, 42px); }
   .pad { max-width: 300px; aspect-ratio: 1 / .60; }
 }
