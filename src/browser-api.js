@@ -9,6 +9,10 @@
   worker.addEventListener('message', ({ data }) => {
     const request = requests.get(data.id);
     if (!request) return;
+    if (data.progress) {
+      request.onProgress?.(data.progress);
+      return;
+    }
     requests.delete(data.id);
     request.resolve(new Response(data.body, { status: data.status, headers: data.headers }));
   });
@@ -25,6 +29,6 @@
       }
       const id = ++sequence;
       worker.postMessage({ id, path, method: options.method ?? 'GET', body: options.body });
-      requests.set(id, { resolve, reject });
+      requests.set(id, { resolve, reject, onProgress: options.onProgress });
     });
 })();

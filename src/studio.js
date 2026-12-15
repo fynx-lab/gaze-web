@@ -6,6 +6,11 @@ const ctx = canvas.getContext('2d');
 const stage = get('stage');
 const pad = get('pad');
 const file = get('file');
+const examples = document.querySelectorAll('.example-photo');
+const photoProgress = {
+  models: '正在加载模型和运行库…',
+  photo: '正在定位双眼…',
+};
 const readouts = ['horizontal', 'vertical'];
 const gazePresets = {front: '正前方', camera: '镜头'};
 let photo = null;
@@ -92,8 +97,8 @@ function reset() {
   status('已恢复原图。');
 }
 
-async function upload(imageFile) {
-  if (!imageFile) return;
+async function upload(source) {
+  if (!source) return;
   const version = ++uploadVersion;
   revision++;
   queued = null;
@@ -101,10 +106,24 @@ async function upload(imageFile) {
   showControls(false);
   get('choose').disabled = true;
   get('replace').disabled = true;
-  status('正在定位双眼…');
+  get('example-list').disabled = true;
+  get('status').classList.add('is-loading');
+  const sample = typeof source === 'string';
+  status(sample ? '正在读取示例照片…' : photoProgress.photo);
   try {
+    let imageFile = source;
+    if (sample) {
+      const response = await requireSuccess(await fetch(source));
+      imageFile = await response.blob();
+    }
+    if (version !== uploadVersion) return;
+    status(photoProgress.photo);
     const response = await requireSuccess(await request('/api/photo', {
-      method: 'POST', headers: {'Content-Type': 'application/octet-stream'}, body: imageFile,
+      method: 'POST',
+      body: imageFile,
+      onProgress: (phase) => {
+        if (version === uploadVersion && photoProgress[phase]) status(photoProgress[phase]);
+      },
     }));
     const details = await response.json();
     const path = `/photo/${encodeURIComponent(details.photo)}`;
@@ -138,6 +157,9 @@ async function upload(imageFile) {
     get('empty').hidden = true;
     get('replace').hidden = false;
     canvas.hidden = false;
+    for (const example of examples) {
+      example.setAttribute('aria-pressed', String(example.querySelector('img').src === source));
+    }
     reset();
     status(photo.gazeOrigin ? '已估计原视线。' : '未能可靠估计原视线，仍可手动调整。');
   } catch (error) {
@@ -148,6 +170,8 @@ async function upload(imageFile) {
       showControls(Boolean(photo));
       get('choose').disabled = false;
       get('replace').disabled = false;
+      get('example-list').disabled = false;
+      get('status').classList.remove('is-loading');
     }
   }
 }
@@ -241,6 +265,9 @@ for (const name of readouts) {
 }
 
 for (const id of ['choose', 'replace']) get(id).addEventListener('click', () => file.click());
+for (const example of examples) {
+  example.addEventListener('click', () => void upload(example.querySelector('img').src));
+}
 file.addEventListener('change', () => {
   void upload(file.files[0]);
   file.value = '';

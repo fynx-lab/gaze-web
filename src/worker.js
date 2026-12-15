@@ -46,9 +46,12 @@ async function loadStudio() {
   return new BrowserPhotoStudio(detector, gaze, warp, ort);
 }
 
-async function handle({ path, method, body }) {
+async function handle({ id, path, method, body }) {
+  const loadingModels = !pendingStudio;
+  if (loadingModels) self.postMessage({ id, progress: 'models' });
   const studio = await initializeStudio();
   if (method === 'POST' && path === '/api/photo') {
+    if (loadingModels) self.postMessage({ id, progress: 'photo' });
     return {
       status: 201,
       body: JSON.stringify(await studio.add(body)),

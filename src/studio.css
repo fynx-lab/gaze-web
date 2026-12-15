@@ -37,6 +37,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); out
 .viewer-top { border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .viewer-bottom { border-top: 1px solid var(--line); flex-wrap: wrap; }
 .viewer-bottom p { margin: 0; min-width: 0; }
+#status.is-loading { display: flex; align-items: center; gap: 8px; }
+#status.is-loading::before {
+  content: ""; flex: 0 0 14px; height: 14px; border: 2px solid var(--line);
+  border-top-color: var(--accent); border-radius: 50%; animation: loading-spin .8s linear infinite;
+}
+@keyframes loading-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { #status.is-loading::before { animation: none; } }
 .view-actions { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-left: auto; }
 .stage {
   min-height: clamp(410px, 68vh, 680px); height: clamp(410px, 68vh, 680px);
@@ -60,6 +67,15 @@ canvas { display: block; max-width: 100%; max-height: 100%; width: auto; height:
 .controls { background: var(--panel); border: 1px solid var(--line); padding: 22px; }
 h2 { margin: 0 0 20px; font-size: 17px; font-weight: 600; }
 fieldset { margin: 0; min-width: 0; padding: 0; border: 0; }
+.examples { padding: 12px 17px 15px; border-top: 1px solid var(--line); background: #20231d; }
+.examples h2 { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.example-list { display: grid; grid-template-columns: repeat(4, minmax(0, 76px)); gap: 8px; }
+.example-photo {
+  padding: 0; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--line);
+  border-radius: 3px; background: var(--panel);
+}
+.example-photo:hover:enabled, .example-photo[aria-pressed="true"] { border-color: var(--accent); }
+.example-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 38%; }
 .pad {
   position: relative; display: block; width: 100%; aspect-ratio: 1 / .86; border: 1px solid #535949;
   padding: 0; color: var(--muted); background: #1c2019; touch-action: none; cursor: crosshair;

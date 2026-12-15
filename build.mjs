@@ -22,11 +22,16 @@ const runtimes = [
 
 await rm(staging, { recursive: true, force: true });
 await cp(join(root, 'src'), staging, { recursive: true });
+for (const sample of ['1.webp', '2.webp', '3.jpg', '4.jpg']) {
+  await cp(join(root, sample), join(staging, sample));
+}
 const publicBuild = process.env.GITHUB_SHA;
 if (publicBuild) {
   const index = join(staging, 'index.html');
   const html = await readFile(index, 'utf8');
-  await writeFile(index, html.replace('./browser-api.js"', `./browser-api.js?v=${encodeURIComponent(publicBuild.slice(0, 12))}"`));
+  const version = encodeURIComponent(publicBuild.slice(0, 12));
+  const entries = /\.\/(browser-api\.js|studio\.js|studio\.css)(?=")/g;
+  await writeFile(index, html.replace(entries, `./$1?v=${version}`));
 }
 const models = ['face_landmarker.task', 'gaze-estimation.onnx', 'README.md', 'LICENSE-Apache-2.0.txt'];
 if (localModels) models.push('warp-grid.onnx');
