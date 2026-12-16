@@ -1,10 +1,12 @@
 # Gaze Web
 
-在浏览器里调整照片中的视线，比较原图、检查眼白底图并下载 PNG。照片和编辑结果在本机的浏览器 Worker 中处理。 [打开 Gaze Web](https://g.z4none.me/gaze-web/)
+Gaze Web is a browser-based photo editor for adjusting where a person is looking. You can compare your edit with the original, inspect the eye-white layer, and download the result as a PNG. A Web Worker processes your photos and edits locally in your browser.
 
-## 本地启动
+[Open Gaze Web](https://fynx-lab.github.io/gaze-web/)
 
-需要 Node.js 20 或更新版本。在本目录运行以下命令。
+## Run locally
+
+Requires Node.js 20 or later. Run these commands from the repository root.
 
 ```sh
 npm ci
@@ -12,12 +14,12 @@ npm run build
 npm run preview
 ```
 
-打开 `http://127.0.0.1:8766/`。可以选择自己的照片、点击预览下方的四张示例照片，或用「摄像头拍照」直接开始编辑。拍照数据仅在本机浏览器内处理，不会上传。第一次选图时，页面会提示正在加载模型和运行库。网址带 `?debug` 时，照片预览下方会显示「放大底图」。
+Open `http://127.0.0.1:8766/`. Choose a photo, select one of the four samples below the preview, or take a photo with your camera. Camera captures stay in your browser. The first time you select a photo, the editor shows a loading message while it initializes the models and runtime. Add `?debug` to the URL to show the option to enlarge the eye-white layer.
 
-## 构建与部署
+## Build and deploy
 
-推送到 `main` 时，GitHub Actions 会构建 `dist/` 并发布到 GitHub Pages。也可将 `dist/` 部署到其他 HTTPS 静态站点。`.mjs` 需要 JavaScript MIME 类型，`.wasm` 需要 `application/wasm`。在站点子路径上访问时请保留结尾斜杠。
+Pushes to `main` trigger a GitHub Actions workflow that builds `dist/` and publishes it to GitHub Pages. You can also deploy `dist/` to any HTTPS static host. Serve `.mjs` files with a JavaScript MIME type and `.wasm` files as `application/wasm`. Keep the trailing slash when opening the site at a subpath.
 
-公开构建使用球面几何渲染。已有 `models/warp-grid.onnx` 的本地环境仍可用 `npm run build -- --local-models` 加载原有模型。`warp-grid.onnx` 来自上游检查点，上游将确认训练数据的授权作为分发该检查点的前提。[上游发布说明](https://github.com/Toasty360/Gaze-Detection/tree/e4e89b3497828bda0f92d202fcce33b3a3335221#dataset--training)
+The public build uses spherical geometry to render the eyes. If you already have `models/warp-grid.onnx` locally, run `npm run build -- --local-models` to enable that model. The model comes from an upstream checkpoint whose distribution requires confirmation of the training-data license. [Upstream release notes](https://github.com/Toasty360/Gaze-Detection/tree/e4e89b3497828bda0f92d202fcce33b3a3335221#dataset--training)
 
-公开站点使用的视线估计模型及许可见 [模型说明](models/README.md)。
+See the model documentation for the gaze-estimation model used in the public build and its license. [Model documentation](models/README.md)
